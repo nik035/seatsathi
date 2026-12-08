@@ -3,7 +3,7 @@ import { S, go, main, query } from "./app.js";
 import { seatMap } from "./seatmap.js";
 import {
   $, $$, esc, inr, km, fmtKm, toast, modal, confirmBox, formData, getPosition, today, addMonths, nextFixedDue,
-  fmtDate, memberState, stateChip, waLink, upiLink, FACILITIES, daysBetween, ago,
+  fmtDate, memberState, stateChip, waLink, upiLink, FACILITIES, daysBetween, ago, setMeta, rememberCity, normPlace, cityPageUrl,
 } from "./util.js";
 
 // ───────── shared loaders ─────────
@@ -15,7 +15,7 @@ export async function loadLibraries() {
   return libs.filter((l) => !["suspended", "hidden"].includes(l.status)).map((l) => {
     const rs = rate[l.id] || [];
     return {
-      ...l, taken: occ[l.id] || 0, free: Math.max(0, (l.totalSeats || 0) - (occ[l.id] || 0)),
+      ...l, city: normPlace(l.city), area: normPlace(l.area), taken: occ[l.id] || 0, free: Math.max(0, (l.totalSeats || 0) - (occ[l.id] || 0)),
       minPrice: Math.min(...(l.plans || []).map((p) => +p.price || 0).filter(Boolean), Infinity),
       rating: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null, ratingCount: rs.length,
     };
@@ -69,15 +69,15 @@ export async function find(_, alive) {
   const cities = [...new Set(libs.map((l) => l.city).filter(Boolean))].sort();
   const quick = ["AC", "Wi-Fi", "Open 24×7", "Separate girls' section", "Personal locker", "Power socket at desk"];
   const st = {
-    text: q.q || "", city: q.city ?? (me?.city && cities.includes(me.city) ? me.city : ""),
+    text: q.q || "", city: q.city != null ? normPlace(q.city) : (me?.city && cities.includes(normPlace(me.city)) ? normPlace(me.city) : ""),
     max: "", fac: new Set(), sort: "near", view: "list",
   };
 
   main().innerHTML = `
   <section class="wrap">
     <div class="page-head">
-      <div><h1>Study libraries${st.city ? "" : " near you"}</h1>
-      <p class="muted" id="where"></p></div>
+      <div><h1 id="find-h1"></h1>
+      <p class="muted"><span id="where"></span> <a id="city-guide" hidden></a></p></div>
       <div class="seg" role="group" aria-label="View"><button data-view="list" aria-pressed="true">List</button><button data-view="map" aria-pressed="false">Map</button></div>
     </div>
     ${me ? dueBanner() : ""}
@@ -117,7 +117,16 @@ export async function find(_, alive) {
   }
 
   let map;
+  function heading() {
+    const c = st.city;
+    $("#find-h1").textContent = c ? `Study libraries in ${c}` : "Study libraries near you";
+    const g = $("#city-guide");
+    g.hidden = !c; if (c) { g.href = cityPageUrl(c); g.textContent = `Fees, areas and FAQs for ${c}`; rememberCity(c); }
+    setMeta(c ? `Library in ${c} for Self Study – Free Seats & Fees | SeatSathi` : "Study Libraries Near You – Fees & Free Seats | SeatSathi",
+      c ? `Self-study libraries in ${c}: live free seats, monthly fees, AC and 24×7 options. Pick your desk and book online.` : undefined);
+  }
   async function render() {
+    heading();
     const r = filtered();
     $("#results").hidden = st.view !== "list";
     $("#mapbox").hidden = st.view !== "map";
@@ -138,6 +147,7 @@ export async function find(_, alive) {
 
   $("#fq").oninput = (e) => { st.text = e.target.value; render(); };
   $("#fcity").onchange = (e) => { st.city = e.target.value; render(); };
+  if (st.city && !cities.includes(st.city)) $("#fcity").insertAdjacentHTML("beforeend", `<option selected>${esc(st.city)}</option>`);
   $("#fmax").onchange = (e) => { st.max = e.target.value; render(); };
   $("#fsort").onchange = (e) => { st.sort = e.target.value; render(); };
   $$("[data-fac]").forEach((b) => (b.onclick = () => {
@@ -185,6 +195,12 @@ export async function libraryPage({ id }, alive) {
   const [lib, seats, reviews] = await Promise.all([store.get(`libraries/${id}`), store.list(`libraries/${id}/seats`), store.list("reviews", "libraryId", id)]);
   if (!alive()) return;
   if (!lib) { main().innerHTML = `<section class="wrap empty-page"><h1>Library not found</h1><p><a href="#/find">See all libraries</a></p></section>`; return; }
+  {
+    const city = normPlace(lib.city), area = normPlace(lib.area);
+    rememberCity(city);
+    setMeta(`${lib.name}, ${area ? area + ", " : ""}${city} – Seats & Fees | SeatSathi`,
+      `${lib.name} is a self-study library in ${area ? area + ", " : ""}${city}. See free seats on the live seat map, monthly fees and facilities, and book your desk.`);
+  }
   const isStudent = S.profile?.role === "student";
   let mine = [];
   if (isStudent) mine = (await store.list("memberships", "studentId", S.user.uid)).filter((m) => m.libraryId === id && ["active", "pending"].includes(m.status));

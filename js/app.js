@@ -1,6 +1,6 @@
 import { initStore, store, mode } from "./store.js";
-import { ADMIN_EMAILS, APP_NAME } from "./config.js";
-import { $, $$, esc, toast, formData, getPosition } from "./util.js";
+import { ADMIN_EMAILS, APP_NAME, NEWS_CITIES } from "./config.js";
+import { $, $$, esc, toast, formData, getPosition, setMeta, getCity, rememberCity, cityPageUrl, staticUrl, normPlace } from "./util.js";
 import * as student from "./student.js";
 import * as owner from "./owner.js";
 import * as admin from "./admin.js";
@@ -49,6 +49,18 @@ export function query() {
   return Object.fromEntries(new URLSearchParams(q));
 }
 
+const DEFAULT_DESC = "Find self-study libraries and reading rooms near you. Compare monthly fees, AC, 24×7 timings and free seats, book your desk online and pay the library directly.";
+const TITLES = {
+  "/": "SeatSathi – Find & Book a Self-Study Library Seat Near You",
+  "/find": "Study Libraries Near You – Fees & Free Seats | SeatSathi",
+  "/news": "Current Affairs Today – Last 24 Hours | SeatSathi",
+  "/login": "Sign in | SeatSathi", "/welcome": "Welcome | SeatSathi", "/profile": "Your profile | SeatSathi",
+  "/me": "My seat | SeatSathi", "/pay": "Pay fee | SeatSathi", "/book": "Book a seat | SeatSathi",
+  "/o/setup": "Add your library | SeatSathi", "/o/dash": "Dashboard | SeatSathi", "/o/members": "Members | SeatSathi",
+  "/o/payments": "Payments | SeatSathi", "/o/reminders": "Fee reminders | SeatSathi", "/o/reports": "Reports | SeatSathi",
+  "/o/settings": "Library settings | SeatSathi", "/admin": "Admin | SeatSathi",
+};
+
 let routeSeq = 0;
 export async function route() {
   if (!S.ready) return;
@@ -68,6 +80,7 @@ export async function route() {
     if (m.guard === "student" && role !== "student") { toast("Booking is done from a student account."); return go(role === "owner" ? "#/o/dash" : "#/"); }
   }
   main().innerHTML = `<div class="loading" aria-busy="true">Loading…</div>`;
+  setMeta(TITLES[path] || TITLES[path.split("/").slice(0, 3).join("/")] || TITLES["/" + path.split("/")[1]] || `${APP_NAME} – Find & Book a Self-Study Library Seat`, DEFAULT_DESC);
   try {
     await m.fn(m.params, () => seq === routeSeq);
   } catch (err) {
@@ -101,15 +114,19 @@ function renderNav(path) {
 async function landing() {
   if (S.profile?.role === "owner") return go("#/o/dash");
   if (isAdmin()) return go("#/admin");
+  const city = normPlace(S.profile?.city || getCity());
+  const cityQ = city ? `?city=${encodeURIComponent(city)}` : "";
+  const popular = [...new Set([city, "Delhi", "Jaipur", "Lucknow", "Patna", "Indore", "Kota", "Prayagraj", "Bhopal", "Kanpur", "Varanasi"].filter(Boolean))].slice(0, 10);
   main().innerHTML = `
   <section class="hero wrap">
     <div class="hero-copy">
-      <h1>Find a quiet seat to study, close to home.</h1>
+      <h1>${city ? `Find a quiet seat to study in ${esc(city)}.` : "Find a quiet seat to study, close to home."}</h1>
       <p class="lede">Browse self-study libraries near you, see which desks are free right now, pick your seat and pay the owner directly. No calls, no wasted trips.</p>
       <div class="row">
-        <a class="btn big" href="#/find">Find a seat</a>
+        <a class="btn big" href="#/find${cityQ}">${city ? `Find a seat in ${esc(city)}` : "Find a seat"}</a>
         <a class="btn big ghost" href="#/login?as=owner">List your library</a>
       </div>
+      <p class="demo-line"><a href="${staticUrl("library-near-me/")}">Library near me</a>${city ? ` · <a href="${cityPageUrl(city)}">Fees and areas in ${esc(city)}</a>` : ""}</p>
       ${mode === "demo" ? `<p class="demo-line">This is a working demo. <a href="#/login?as=student">Try it as a student, owner or admin</a>.</p>` : ""}
     </div>
     <figure class="hero-map" aria-label="Example seat map">
@@ -152,7 +169,14 @@ async function landing() {
       <li><strong>Pay the owner</strong><span>UPI or bank transfer, then enter the transaction ID.</span></li>
       <li><strong>Start studying</strong><span>The owner confirms and your seat is yours for the month.</span></li>
     </ol>
+  </section>
+
+  <section class="wrap seo-sec">
+    <h2>Study libraries by city</h2>
+    <ul class="city-grid">${popular.map((c) => `<li><a href="${cityPageUrl(c)}">Library in ${esc(c)}</a><span>${c === city ? "your city" : ""}</span></li>`).join("")}
+      <li><a href="${staticUrl("libraries/")}">All cities</a><span>${NEWS_CITIES.length}+</span></li></ul>
   </section>`;
+  setMeta(city ? `Study Library in ${city} – Book a Self-Study Seat | SeatSathi` : TITLES["/"], DEFAULT_DESC);
 }
 
 // ───────── Login (two windows: student / owner) ─────────
@@ -280,6 +304,7 @@ async function welcome() {
     const f = formData(e.target);
     const prof = { role: as, name: f.name, phone: f.phone, city: f.city, email: S.user.email, createdAt: Date.now() };
     if (as === "student") Object.assign(prof, { area: f.area || "", exam: f.exam || "", ...(pos || {}), news: { on: false, scope: "city", place: f.city } });
+    rememberCity(f.city);
     try { await store.set(`users/${S.user.uid}`, prof); }
     catch (err) { return toast(String(err.code).includes("permission") ? "Couldn't save your profile: the database rules aren't published yet." : err.message, "err"); }
     S.profile = prof;
@@ -322,6 +347,7 @@ async function profilePage() {
     const patch = { name: f.name, phone: f.phone || "", city: f.city || "" };
     if (p.role === "student") Object.assign(patch, { area: f.area || "", exam: f.exam || "", ...(pos || {}) });
     await store.set(`users/${S.user.uid}`, patch);
+    rememberCity(patch.city);
     Object.assign(S.profile ??= {}, patch);
     toast("Profile saved."); renderNav(location.hash.slice(1));
   };

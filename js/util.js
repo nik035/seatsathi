@@ -151,3 +151,35 @@ export function barChart(series, { money = false, height = 160 } = {}) {
       <span class="bar-k">${esc(s.k)}</span>
     </div>`).join("")}</div>`;
 }
+
+// ── City, page titles and search-engine pages ──
+const CITY_ALIASES = { bangalore: "Bengaluru", allahabad: "Prayagraj", gurgaon: "Gurugram", "new delhi": "Delhi", bombay: "Mumbai",
+  calcutta: "Kolkata", banaras: "Varanasi", benares: "Varanasi", madras: "Chennai", "greater noida": "Noida" };
+// Same rules as scripts/build_seo.py, so "jaipur " and "Jaipur" are one city everywhere
+export function normPlace(s) {
+  s = String(s || "").replace(/\s+/g, " ").replace(/^[\s,.]+|[\s,.]+$/g, "");
+  if (!s) return "";
+  if (CITY_ALIASES[s.toLowerCase()]) return CITY_ALIASES[s.toLowerCase()];
+  return s.split(" ").map((w) => (w === w.toUpperCase() && w.length <= 4 ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(" ");
+}
+export const slugify = (s) => String(s).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export function getCity() { try { return localStorage.getItem("ss_city") || ""; } catch { return ""; } }
+export function rememberCity(c) { c = normPlace(c); if (c) try { localStorage.setItem("ss_city", c); } catch {} }
+const siteBase = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+export const cityPageUrl = (c) => `${siteBase()}libraries/${slugify(normPlace(c))}/`;
+export const staticUrl = (p) => siteBase() + String(p).replace(/^\//, "");
+export function setMeta(title, desc) {
+  document.title = title;
+  if (desc) document.querySelector('meta[name="description"]')?.setAttribute("content", desc);
+}
+let seoDataP;
+// Public library pages built by the deploy (empty in demo mode or before the first build)
+export function seoData() {
+  seoDataP ??= fetch(staticUrl("seo/data.json"), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { libraries: [] })).catch(() => ({ libraries: [] }));
+  return seoDataP;
+}
+export async function libraryPageUrl(id) {
+  const d = await seoData();
+  const l = (d.libraries || []).find((x) => x.id === id);
+  return l ? staticUrl(l.path) : null;
+}

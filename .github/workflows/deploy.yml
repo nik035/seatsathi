@@ -1,6 +1,7 @@
 name: Deploy site and refresh current affairs
 
-# Runs on every push, and every 3 hours to refresh the last-24h news feeds.
+# Runs on every push, and every 3 hours to refresh the news feeds and the
+# search-engine pages (libraries, cities, areas) from Firestore.
 on:
   push:
     branches: [main]
@@ -23,25 +24,42 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
       - name: Fetch Google News feeds (last 24 hours)
         run: python scripts/fetch_news.py
         continue-on-error: true
         timeout-minutes: 7
+
       - name: Prepare site folder
         run: |
           mkdir -p _site
-          cp -r index.html icon.svg manifest.webmanifest css js _site/
+          cp -r index.html icon.svg og.png manifest.webmanifest css js _site/
+          cp google*.html _site/ 2>/dev/null || true
           [ -d news ] && cp -r news _site/ || true
           touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Build search-engine pages (cities, areas, libraries, sitemap)
+        run: python scripts/build_seo.py _site
+        timeout-minutes: 5
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+
+      # GitHub sometimes can't find the just-uploaded artifact for a few seconds
+      # ("Fetching artifact metadata failed"). Retry once instead of failing the run.
+      - id: deploy1
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v5

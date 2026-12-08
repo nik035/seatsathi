@@ -38,3 +38,29 @@ export const NEWS_COUNTRIES = [
   "Bangladesh", "Nepal", "Japan", "Australia", "Canada", "Israel", "Ukraine", "Sri Lanka"
 ];
 export const NEWS_TOPICS = ["Economy", "Science", "Sports", "Government schemes", "Defence", "Environment", "Exams and jobs"];
+export const NEWS_STATES = [
+  "Rajasthan", "Uttar Pradesh", "Bihar", "Madhya Pradesh", "Delhi NCR", "Maharashtra",
+  "Haryana", "Uttarakhand", "Jharkhand", "Gujarat", "Punjab", "Odisha"
+];
+
+// ─────────────────────────────────────────────────────────────
+// Search engines (SEO)
+// SITE_URL: the public address of the site, no trailing slash. Change it if you
+// move to your own domain — every SEO page, the sitemap and share links follow it.
+// GOOGLE_SITE_VERIFICATION: the content="…" value of the meta tag Google Search
+// Console gives you (HTML tag method). Leave empty until you have one.
+// SEO_HUBS: well-known student areas that get their own page per city
+// ("library in Laxmi Nagar"). A hub page is kept out of Google (noindex) until at
+// least one library there is listed, so it never shows an empty page in search.
+// ─────────────────────────────────────────────────────────────
+export const SITE_URL = "https://nik035.github.io/seatsathi";
+export const GOOGLE_SITE_VERIFICATION = "";
+export const SEO_HUBS = {
+  "Delhi": ["Mukherjee Nagar", "Laxmi Nagar", "Old Rajinder Nagar", "Karol Bagh"],
+  "Kota": ["Talwandi", "Rajeev Gandhi Nagar", "Landmark City"],
+  "Jaipur": ["Gopalpura", "Malviya Nagar", "Mansarovar", "Vaishali Nagar"],
+  "Lucknow": ["Aliganj", "Kapoorthala", "Gomti Nagar"],
+  "Patna": ["Musallahpur", "Boring Road"],
+  "Prayagraj": ["Katra", "Civil Lines"],
+  "Indore": ["Bhawarkua", "Vijay Nagar"]
+};

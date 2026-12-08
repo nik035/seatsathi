@@ -91,6 +91,8 @@ def build():
     }
     for c in js_list("NEWS_CITIES"):
         feeds[f"city-{slug(c)}"] = (c, search(c))
+    for st in js_list("NEWS_STATES"):
+        feeds[f"state-{slug(st)}"] = (st, search(st))
     for c in js_list("NEWS_COUNTRIES"):
         if c != "India":
             feeds[f"country-{slug(c)}"] = (c, search(c))

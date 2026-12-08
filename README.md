@@ -45,7 +45,7 @@ About 10 minutes, all free (Spark plan — no card needed).
 | Data & login | Firebase Firestore + Auth | `js/store.js` talks to Firebase, or to the browser in demo mode |
 | Security | `firestore.rules` | Students can only see their own bookings; owners only their library's members and payments; seat occupancy is public with no personal data |
 | Current affairs | `scripts/fetch_news.py` | Google News RSS, last 24 h, for 30 cities, 14 countries, India, World and 7 exam topics. Edit the lists in `js/config.js` |
-| Deploy | `.github/workflows/deploy.yml` | Publishes to GitHub Pages on every push and every 3 hours (to refresh news) |
+| Deploy | `.github/workflows/deploy.yml` | Publishes to GitHub Pages on every push and every 3 hours (news + SEO pages); retries once if GitHub's Pages service hiccups |
 | Maps | OpenStreetMap + Leaflet | Free, no API key |
 
 "My area" news and custom searches query Google News live through a public relay; if that relay is busy, the page falls back to the student's city feed.
@@ -65,6 +65,34 @@ About 10 minutes, all free (Spark plan — no card needed).
 - When a booking's payment is confirmed, the next due date is set from the library's rule: **on the joining date each month**, or **a fixed day for everyone** (e.g. the 5th).
 - Status: *Paid* → *Due soon* (3 days before) → *Due* (within the grace period) → *Overdue*.
 - If the owner sets "free overdue seats automatically after N days", those seats are released the next time the owner opens the dashboard.
+
+## Search engines (SEO)
+
+The app screens live behind `#/` links, which Google treats as one page. So every deploy (on each push and every 3 hours) also runs `scripts/build_seo.py`, which reads the **public** listing data from Firestore and writes real pages:
+
+| Page | Example URL | Targets |
+|---|---|---|
+| Library near me | `/library-near-me/` | "library near me for self study", "study library near me", "reading room near me", "ac library near me" |
+| City | `/libraries/jaipur/` | "library in Jaipur", "self study library in Jaipur" |
+| Area | `/libraries/delhi/laxmi-nagar/` | "library in Laxmi Nagar" |
+| Each library | `/library/<name-area-city>/` | the library's own name + "library in <area>" (schema.org `Library` with address, geo, fees, rating) |
+| Owners | `/for-library-owners/` | "library management software for self study library" |
+| Current affairs | `/current-affairs/lucknow/`, `/current-affairs/rajasthan/` | "Lucknow news today", "Rajasthan current affairs" |
+
+Also generated: `sitemap.xml`, `robots.txt`, `404.html`, breadcrumbs and FAQ structured data, a share image (`og.png`), and crawlable content inside the home page.
+
+- City pages exist for every city in `NEWS_CITIES` plus any city where a library is listed. Area pages are created for every area that has a listing, plus the student hubs in `SEO_HUBS`; a hub page stays **noindex** until its first library is listed, so Google never shows an empty page.
+- Numbers on the pages (libraries, free seats, fees from, 24×7, AC) come from live listings and refresh every 3 hours.
+- The app sets page titles per screen and remembers the visitor's city, so the home and search screens say "study in Jaipur" for someone in Jaipur.
+- If you move to your own domain, change `SITE_URL` in `js/config.js`.
+
+### Get indexed by Google
+
+1. Open [Google Search Console](https://search.google.com/search-console) → *Add property* → **URL prefix** → `https://nik035.github.io/seatsathi/`.
+2. Choose **HTML tag**, copy only the `content="…"` value into `GOOGLE_SITE_VERIFICATION` in `js/config.js`, commit, wait for the deploy, then click *Verify*. (Or download Google's `google….html` file and add it to the repo root — the deploy publishes it.)
+3. In Search Console → *Sitemaps*, submit `sitemap.xml`.
+
+Notes: `robots.txt` only takes effect at a domain's root, so on `nik035.github.io/seatsathi` submit the sitemap through Search Console as above. For "library near me" searches, Google mostly shows the map pack, which is driven by each library's **Google Business Profile** — ask owners to add their SeatSathi page link to their profile.
 
 ## Honest limits and what to add next
 

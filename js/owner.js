@@ -2,6 +2,7 @@ import { store } from "./store.js";
 import { S, go, main, query } from "./app.js";
 import { seatMap } from "./seatmap.js";
 import { drawMap, ord, mapFail } from "./student.js";
+import { libraryPageUrl } from "./util.js";
 import {
   $, $$, esc, inr, toast, modal, confirmBox, formData, getPosition, today, addDays, addMonths, nextFixedDue, fmtDate, fmtShort,
   memberState, stateChip, STATE_LABEL, waLink, smsLink, FACILITIES, daysBetween, downloadCSV, monthKey, monthLabel, barChart, ago, parse,
@@ -299,7 +300,11 @@ export async function dashboard(_, alive) {
   }));
   $$("[data-m]").forEach((b) => (b.onclick = () => openMember(c.mems.find((m) => m.id === b.dataset.m), c, refresh)));
   $("#add").onclick = () => addMember(c, refresh);
-  $("#share").onclick = () => navigator.clipboard?.writeText(share).then(() => toast("Link copied. Share it on WhatsApp or your Google Business profile."));
+  // Prefer the library's public page (has a Google-friendly URL and a link preview); it exists after the next deploy
+  $("#share").onclick = async () => {
+    const link = (await libraryPageUrl(lib.id)) || share;
+    navigator.clipboard?.writeText(link).then(() => toast("Link copied. Share it on WhatsApp or your Google Business profile."));
+  };
   bindClaims(c, refresh);
   bindSwitcher();
 }

@@ -1,7 +1,7 @@
 import { store } from "./store.js";
 import { S, main, go } from "./app.js";
-import { NEWS_CITIES, NEWS_COUNTRIES, NEWS_TOPICS } from "./config.js";
-import { $, $$, esc, toast, waLink } from "./util.js";
+import { NEWS_CITIES, NEWS_COUNTRIES, NEWS_TOPICS, NEWS_STATES } from "./config.js";
+import { $, $$, esc, toast, waLink, setMeta } from "./util.js";
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const DAY = 86400000;
@@ -44,7 +44,7 @@ export async function page() {
     place: sub.place || S.profile?.city || "Jaipur",
     country: "India", topic: NEWS_TOPICS[0], q: "",
   };
-  if (!NEWS_CITIES.includes(st.place) && st.scope === "city") st.scope = "local";
+  if (!NEWS_CITIES.includes(st.place) && !NEWS_STATES.includes(st.place) && st.scope === "city") st.scope = "local";
 
   main().innerHTML = `
   <section class="wrap news">
@@ -77,7 +77,7 @@ export async function page() {
   const filters = () => {
     const f = $("#nf");
     if (st.scope === "local") f.innerHTML = `<input id="nplace" value="${esc(localQuery())}" aria-label="Area"><button class="btn small" id="ngo">Show news</button>`;
-    else if (st.scope === "city") f.innerHTML = `<select id="ncity" aria-label="City">${NEWS_CITIES.map((c) => `<option ${c === st.place ? "selected" : ""}>${c}</option>`).join("")}</select>
+    else if (st.scope === "city") f.innerHTML = `<select id="ncity" aria-label="City or state"><optgroup label="Cities">${NEWS_CITIES.map((c) => `<option ${c === st.place ? "selected" : ""}>${c}</option>`).join("")}</optgroup><optgroup label="States">${NEWS_STATES.map((c) => `<option ${c === st.place ? "selected" : ""}>${c}</option>`).join("")}</optgroup></select>
       <input id="nq" placeholder="Other city or topic…" aria-label="Search another place"><button class="btn small ghost" id="ngo">Search</button>`;
     else if (st.scope === "country") f.innerHTML = `<select id="nctry" aria-label="Country">${NEWS_COUNTRIES.map((c) => `<option ${c === st.country ? "selected" : ""}>${c}</option>`).join("")}</select>`;
     else if (st.scope === "topic") f.innerHTML = `<div class="chips">${NEWS_TOPICS.map((t) => `<button class="chip-btn" data-topic="${esc(t)}" aria-pressed="${t === st.topic}">${esc(t)}</button>`).join("")}</div>`;
@@ -94,6 +94,8 @@ export async function page() {
   const localQuery = () => st.q || [S.profile?.area, S.profile?.city].filter(Boolean).join(" ") || st.place;
 
   async function load(custom = false) {
+    const lbl = st.scope === "city" ? `${st.place} News Today` : st.scope === "country" ? `${st.country} News Today` : st.scope === "world" ? "World News Today" : st.scope === "topic" ? `${st.topic} Current Affairs` : "Local News Today";
+    setMeta(`${lbl} – Last 24 Hours | SeatSathi`);
     const feed = $("#feed");
     feed.innerHTML = `<div class="loading">Loading headlines…</div>`;
     let data, note = "";
@@ -106,7 +108,7 @@ export async function page() {
           if (!city) throw new Error("Couldn't load news for that place right now. Try the City tab.");
           data = await prebuilt("city-" + slug(city)); note = `Live search is busy, so here's ${city} news instead.`;
         }
-      } else if (st.scope === "city") data = await prebuilt("city-" + slug(st.place));
+      } else if (st.scope === "city") data = await prebuilt((NEWS_STATES.includes(st.place) ? "state-" : "city-") + slug(st.place));
       else if (st.scope === "country") data = await prebuilt(st.country === "India" ? "india" : "country-" + slug(st.country));
       else if (st.scope === "topic") data = await prebuilt("topic-" + slug(st.topic));
       else data = await prebuilt("world");
