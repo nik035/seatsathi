@@ -1,0 +1,560 @@
+{
+ "sitemap": {
+  "status": 200,
+  "urls": 88,
+  "sample": [
+   "https://nik035.github.io/seatsathi/",
+   "https://nik035.github.io/seatsathi/libraries/agra/",
+   "https://nik035.github.io/seatsathi/libraries/ahmedabad/",
+   "https://nik035.github.io/seatsathi/libraries/ajmer/",
+   "https://nik035.github.io/seatsathi/libraries/bengaluru/",
+   "https://nik035.github.io/seatsathi/libraries/bhopal/",
+   "https://nik035.github.io/seatsathi/libraries/bhubaneswar/",
+   "https://nik035.github.io/seatsathi/libraries/bikaner/"
+  ]
+ },
+ "listed libraries": [
+  [
+   "VK'S Library",
+   "Jaipur",
+   "Ajmer Rd, Karni Vihar",
+   "library/vk-s-library-ajmer-rd-karni-vihar-jaipur/"
+  ]
+ ],
+ "pages": {
+  "/": [
+   200,
+   "SeatSathi – Find &amp; Book a Self-Study Library Seat Near You",
+   1,
+   false
+  ],
+  "libraries/agra/": [
+   200,
+   "Library in Agra for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/ahmedabad/": [
+   200,
+   "Library in Ahmedabad for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/ajmer/": [
+   200,
+   "Library in Ajmer for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/bengaluru/": [
+   200,
+   "Library in Bengaluru for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/bhopal/": [
+   200,
+   "Library in Bhopal for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/bhubaneswar/": [
+   200,
+   "Library in Bhubaneswar for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/bikaner/": [
+   200,
+   "Library in Bikaner for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/chandigarh/": [
+   200,
+   "Library in Chandigarh for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/chennai/": [
+   200,
+   "Library in Chennai for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/dehradun/": [
+   200,
+   "Library in Dehradun for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/delhi/": [
+   200,
+   "Library in Delhi for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/gorakhpur/": [
+   200,
+   "Library in Gorakhpur for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/gurugram/": [
+   200,
+   "Library in Gurugram for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/guwahati/": [
+   200,
+   "Library in Guwahati for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/hyderabad/": [
+   200,
+   "Library in Hyderabad for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/indore/": [
+   200,
+   "Library in Indore for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/jaipur/": [
+   200,
+   "Library in Jaipur for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/jaipur/ajmer-rd-karni-vihar/": [
+   200,
+   "Library in Ajmer Rd, Karni Vihar, Jaipur – Self Study Seats &amp; Fees",
+   1,
+   false
+  ],
+  "libraries/jodhpur/": [
+   200,
+   "Library in Jodhpur for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/kanpur/": [
+   200,
+   "Library in Kanpur for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/kolkata/": [
+   200,
+   "Library in Kolkata for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/kota/": [
+   200,
+   "Library in Kota for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/lucknow/": [
+   200,
+   "Library in Lucknow for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/mumbai/": [
+   200,
+   "Library in Mumbai for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/noida/": [
+   200,
+   "Library in Noida for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/patna/": [
+   200,
+   "Library in Patna for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/prayagraj/": [
+   200,
+   "Library in Prayagraj for Self Study – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "libraries/pune/": [
+   200,
+   "Library in Pune for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/ranchi/": [
+   200,
+   "Library in Ranchi for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/udaipur/": [
+   200,
+   "Library in Udaipur for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/varanasi/": [
+   200,
+   "Library in Varanasi for Self Study – Fees &amp; Free Seats | SeatSathi",
+   1,
+   false
+  ],
+  "library/vk-s-library-ajmer-rd-karni-vihar-jaipur/": [
+   200,
+   "VK&#x27;S Library, Ajmer Rd, Karni Vihar, Jaipur – Fees &amp; Seats",
+   1,
+   false
+  ],
+  "library-near-me/": [
+   200,
+   "Library Near Me for Self Study – Fees, AC &amp; 24×7 | SeatSathi",
+   1,
+   false
+  ],
+  "libraries/": [
+   200,
+   "Self-Study Libraries by City in India – Fees &amp; Free Seats",
+   1,
+   false
+  ],
+  "for-library-owners/": [
+   200,
+   "Library Management Software for Self-Study Libraries – Free",
+   1,
+   false
+  ],
+  "current-affairs/india/": [
+   200,
+   "India Current Affairs Today (08 Dec 2026) – Top Headlines",
+   1,
+   false
+  ],
+  "current-affairs/world/": [
+   200,
+   "World Current Affairs Today (08 Dec 2026) – Top Headlines",
+   1,
+   false
+  ],
+  "current-affairs/jaipur/": [
+   200,
+   "Jaipur News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/lucknow/": [
+   200,
+   "Lucknow News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/delhi/": [
+   200,
+   "Delhi News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/mumbai/": [
+   200,
+   "Mumbai News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/kota/": [
+   200,
+   "Kota News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/patna/": [
+   200,
+   "Patna News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/prayagraj/": [
+   200,
+   "Prayagraj News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/indore/": [
+   200,
+   "Indore News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/bhopal/": [
+   200,
+   "Bhopal News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/varanasi/": [
+   200,
+   "Varanasi News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/kanpur/": [
+   200,
+   "Kanpur News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/bengaluru/": [
+   200,
+   "Bengaluru News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/hyderabad/": [
+   200,
+   "Hyderabad News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/chennai/": [
+   200,
+   "Chennai News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/kolkata/": [
+   200,
+   "Kolkata News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/pune/": [
+   200,
+   "Pune News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/ahmedabad/": [
+   200,
+   "Ahmedabad News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/chandigarh/": [
+   200,
+   "Chandigarh News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/dehradun/": [
+   200,
+   "Dehradun News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/jodhpur/": [
+   200,
+   "Jodhpur News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/udaipur/": [
+   200,
+   "Udaipur News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/ajmer/": [
+   200,
+   "Ajmer News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/bikaner/": [
+   200,
+   "Bikaner News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/gorakhpur/": [
+   200,
+   "Gorakhpur News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/agra/": [
+   200,
+   "Agra News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/noida/": [
+   200,
+   "Noida News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/gurugram/": [
+   200,
+   "Gurugram News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/ranchi/": [
+   200,
+   "Ranchi News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/bhubaneswar/": [
+   200,
+   "Bhubaneswar News Today (08 Dec 2026) – Latest Headlines",
+   1,
+   false
+  ],
+  "current-affairs/guwahati/": [
+   200,
+   "Guwahati News Today (08 Dec 2026) – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/rajasthan/": [
+   200,
+   "Rajasthan Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/uttar-pradesh/": [
+   200,
+   "Uttar Pradesh Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/bihar/": [
+   200,
+   "Bihar Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/madhya-pradesh/": [
+   200,
+   "Madhya Pradesh Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/delhi-ncr/": [
+   200,
+   "Delhi NCR Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/maharashtra/": [
+   200,
+   "Maharashtra Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/haryana/": [
+   200,
+   "Haryana Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/uttarakhand/": [
+   200,
+   "Uttarakhand Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/jharkhand/": [
+   200,
+   "Jharkhand Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/gujarat/": [
+   200,
+   "Gujarat Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/punjab/": [
+   200,
+   "Punjab Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/odisha/": [
+   200,
+   "Odisha Current Affairs Today (08 Dec 2026) – Latest News",
+   1,
+   false
+  ],
+  "current-affairs/economy/": [
+   200,
+   "Economy Current Affairs Today – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/science/": [
+   200,
+   "Science Current Affairs Today – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/sports/": [
+   200,
+   "Sports Current Affairs Today – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/government-schemes/": [
+   200,
+   "Government schemes Current Affairs Today – Latest Headlines",
+   1,
+   false
+  ],
+  "current-affairs/defence/": [
+   200,
+   "Defence Current Affairs Today – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/environment/": [
+   200,
+   "Environment Current Affairs Today – Latest Headlines | SeatSathi",
+   1,
+   false
+  ],
+  "current-affairs/exams-and-jobs/": [
+   200,
+   "Exams and jobs Current Affairs Today – Latest Headlines",
+   1,
+   false
+  ],
+  "current-affairs/": [
+   200,
+   "Current Affairs Today (08 Dec 2026) – India &amp; City News",
+   1,
+   false
+  ]
+ },
+ "404 check": 404,
+ "js errors home": [],
+ "js errors near": [],
+ "js errors jaipur": [],
+ "js errors owners": [],
+ "js errors news-lucknow": []
+}
