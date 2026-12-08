@@ -425,12 +425,18 @@ def city_stats(libs):
 
 
 def choose_guide(place, st):
-    facts = []
-    if st["n"]:
-        facts.append(f"{len(st['ac'])} of the {st['n']} listed libraries in {e(place)} are air-conditioned")
-        facts.append(f"{len(st['h24'])} {'is' if len(st['h24']) == 1 else 'are'} open 24×7")
-        facts.append(f"{len(st['girls'])} {'has' if len(st['girls']) == 1 else 'have'} a separate girls' section")
-    fact_line = f"<p>On SeatSathi right now, {human_list(facts, 3)}.</p>" if facts else ""
+    fact_line = ""
+    n = st["n"]
+    if n == 1:
+        has = [t for ok, t in [(st["ac"], "has AC"), (st["h24"], "is open 24×7"), (st["girls"], "has a separate girls' section")] if ok]
+        if has:
+            fact_line = f"<p>The library listed in {e(place)} {human_list(has, 3)}.</p>"
+    elif n > 1:
+        a, h, g = len(st["ac"]), len(st["h24"]), len(st["girls"])
+        parts = [t for c, t in [(a, f"{a} {'has' if a == 1 else 'have'} AC"), (h, f"{h} {'is' if h == 1 else 'are'} open 24×7"),
+                                (g, f"{g} {'has' if g == 1 else 'have'} a separate girls' section")] if c]
+        if parts:
+            fact_line = f"<p>Of the {n} libraries listed in {e(place)}, {human_list(parts, 3)}.</p>"
     return f"""<section class="wrap seo-sec prose"><h2>How to choose a study library in {e(place)}</h2>{fact_line}
 <ul class="ticks">
 <li><strong>Timings that match your routine.</strong> Full-day, morning and evening shifts are usually priced differently; night owls should look for 24×7 halls.</li>
