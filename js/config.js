@@ -64,3 +64,14 @@ export const SEO_HUBS = {
   "Prayagraj": ["Katra", "Civil Lines"],
   "Indore": ["Bhawarkua", "Vijay Nagar"]
 };
+
+// ─────────────────────────────────────────────────────────────
+// Google Business Profile import (owners fill their library from Google)
+// "admins" — only ADMIN_EMAILS see the button (use this to test with your own profile)
+// "all"    — every library owner sees it (switch to this once Google approves API access)
+// "off"    — hidden
+// Demo mode always shows it, with a pretend profile. See README → "Google Business Profile import".
+// ─────────────────────────────────────────────────────────────
+export const GBP_IMPORT = "admins";
+// Public contact email shown on the privacy page (Google asks for one before approving Business Profile access)
+export const CONTACT_EMAIL = "";

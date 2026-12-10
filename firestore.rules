@@ -13,6 +13,11 @@ service cloud.firestore {
     }
     function libOwner(libId) { return get(/databases/$(database)/documents/libraries/$(libId)).data.ownerId; }
     function changes(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // A Google Business Profile link must be made by the signed-in owner's own Google email
+    function gbpOk() {
+      return !('gbp' in request.resource.data) || request.resource.data.gbp == null
+        || (request.auth.token.email_verified == true && request.resource.data.gbp.verifiedEmail == request.auth.token.email);
+    }
 
     // ── People ──
     match /users/{uid} {
@@ -25,9 +30,10 @@ service cloud.firestore {
     // ── Libraries (public listing) ──
     match /libraries/{libId} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.ownerId == me()
+      allow create: if signedIn() && request.resource.data.ownerId == me() && gbpOk()
         && get(/databases/$(database)/documents/users/$(me())).data.role == 'owner';
       allow update: if (signedIn() && resource.data.ownerId == me() && request.resource.data.ownerId == me()
+                        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['gbp']) || gbpOk())
                         && (request.resource.data.status != 'suspended' || resource.data.status == 'suspended')
                         && (resource.data.status != 'suspended' || request.resource.data.status == 'suspended'))
                     || isAdmin();

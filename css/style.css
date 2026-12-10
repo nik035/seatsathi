@@ -424,3 +424,32 @@ main > section > .crumbs:first-child + h1 { margin-top: 1.6rem; }
 .foot-links { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
 .foot-links li { margin: .25rem 0; }
 @media (max-width: 760px) { .foot-cols { grid-template-columns: 1fr; gap: 1.2rem; } .osm { height: 200px; } }
+
+/* ── Google Business Profile import & photos ── */
+.gbp-panel { margin-bottom: 1rem; }
+.gbp-panel.linked { border-color: #9cc1ac; background: var(--green-soft); }
+.gbp-panel p { margin: 0; }
+.gbp-panel .row-between + p { margin-top: .5rem; }
+.gbp-cta { display: flex; gap: 1.2rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.gbp-cta > div { flex: 1 1 320px; }
+.gbp-cta .btn.google { width: auto; padding: .75rem 1.1rem; }
+input.filled, textarea.filled { background: #f3f8f4; border-color: #9cc1ac; }
+.photo-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .6rem; }
+.photo-grid li { position: relative; display: flex; flex-direction: column; gap: .25rem; }
+.photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); background: var(--sunk); }
+.photo-tag { font-size: .75rem; font-weight: 600; color: var(--green-ink); }
+.photo-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(30, 38, 33, .72); color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.photo-strip { list-style: none; padding: 0; margin: 1rem 0; display: flex; gap: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+.photo-strip li { flex: 0 0 auto; scroll-snap-align: start; }
+.photo-strip img { display: block; height: 190px; width: auto; max-width: 300px; object-fit: cover; border-radius: var(--r); background: var(--sunk); }
+.pick-list { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .5rem; }
+.pick-list button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: .15rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; }
+.pick-list button:hover { border-color: var(--green); background: var(--green-soft); }
+.lib-row.has-photo { grid-template-columns: 150px 1fr 210px; }
+.lib-thumb { display: block; background: var(--sunk); }
+.lib-thumb img { width: 100%; height: 100%; min-height: 130px; object-fit: cover; display: block; }
+@media (max-width: 760px) {
+  .lib-row.has-photo { grid-template-columns: 1fr; }
+  .lib-thumb img { height: 160px; min-height: 0; }
+  .photo-strip img { height: 150px; }
+}

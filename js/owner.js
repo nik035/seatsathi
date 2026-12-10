@@ -1,5 +1,7 @@
-import { store } from "./store.js";
-import { S, go, main, query } from "./app.js";
+import { store, mode } from "./store.js";
+import { S, go, main, query, isAdmin } from "./app.js";
+import { GBP_IMPORT } from "./config.js";
+import * as gbpApi from "./gbp.js";
 import { seatMap } from "./seatmap.js";
 import { drawMap, ord, mapFail } from "./student.js";
 import { libraryPageUrl } from "./util.js";
@@ -505,11 +507,15 @@ export async function settings(_, alive) {
 function libraryForm(lib, first, c) {
   const L = lib || { plans: [{ name: "Full day", hours: "6 AM – 10 PM", price: "" }], facilities: [], billing: "joining", dueDay: 5, graceDays: 5, autoReleaseDays: 0, cols: 8, city: S.profile?.city || "", phone: S.profile?.phone || "", payeeName: S.profile?.name || "", bank: {} };
   let pos = lib?.lat ? { lat: lib.lat, lng: lib.lng } : null;
+  let photos = [...(L.photos || [])];
+  let gbp = L.gbp || null;
+  const gbpOn = mode === "demo" || GBP_IMPORT === "all" || (GBP_IMPORT === "admins" && isAdmin());
   main().innerHTML = `
   <section class="wrap narrow-wide">
     <div class="page-head"><div><h1>${lib ? "Library settings" : first ? "Add your library" : "Add another library"}</h1>
       <p class="muted">${lib ? "Changes show to students right away." : "Students will see this when they search. You can change everything later."}</p></div>
       ${c ? `<div class="row">${libSwitcher(c)}<a class="btn small ghost" href="#/o/setup?new=1">Add another library</a></div>` : ""}</div>
+    <div id="gbp-box"></div>
     <form id="lf" class="stack">
       <fieldset class="panel stack"><legend>Basics</legend>
         <div class="field"><label>Library name</label><input name="name" required value="${esc(L.name)}" placeholder="e.g. Saraswati Self Study Library"></div>
@@ -517,6 +523,8 @@ function libraryForm(lib, first, c) {
         <div class="field"><label>Opening hours</label><input name="hours" required value="${esc(L.hours)}" placeholder="e.g. 6 AM – 10 PM or Open 24×7"></div></div>
         <div class="field"><label>About your library <span class="muted">(optional)</span></label><textarea name="about" rows="3" maxlength="400" placeholder="What makes it a good place to study?">${esc(L.about)}</textarea></div>
       </fieldset>
+
+      <fieldset class="panel stack" id="photos-fs" ${photos.length || gbpOn ? "" : "hidden"}><legend>Photos</legend><div id="photos"></div></fieldset>
 
       <fieldset class="panel stack"><legend>Location</legend>
         <div class="field"><label>Full address</label><input name="address" required value="${esc(L.address)}"></div>
@@ -590,6 +598,87 @@ function libraryForm(lib, first, c) {
   };
   bindSwitcher();
 
+  // ── Google Business Profile ──
+  function drawGbp() {
+    const box = $("#gbp-box");
+    if (gbp) {
+      box.innerHTML = `<div class="panel gbp-panel linked">
+        <div class="row-between"><p><span class="chip chip-paid">Verified on Google</span> Linked to <strong>${esc(gbp.title || "your Business Profile")}</strong>${gbp.syncedAt ? ` · synced ${ago(gbp.syncedAt)}` : ""}</p>
+        <div class="row">${gbpOn ? `<button type="button" class="btn small" id="gbp-sync">Sync from Google</button>` : ""}
+        ${gbp.mapsUri ? `<a class="btn small ghost" target="_blank" rel="noopener" href="${esc(gbp.mapsUri)}">View on Google Maps</a>` : ""}
+        <button type="button" class="btn small ghost danger-text" id="gbp-unlink">Unlink</button></div></div>
+        ${gbp.googleRating ? `<p class="small muted">Your Google rating, ★ ${esc(gbp.googleRating)} from ${esc(gbp.googleReviews)} reviews, shows on your library page.</p>` : ""}
+        <p class="small muted">Photos from Google change their links from time to time. Sync every few weeks to keep them showing.</p></div>`;
+    } else if (gbpOn) {
+      box.innerHTML = `<div class="panel gbp-panel">
+        <div class="gbp-cta"><div><h2 class="h3">Fill this in from your Google Business Profile</h2>
+        <p class="small muted">Sign in with the Google account that manages your library on Google Maps — it must be the same email as your SeatSathi login (${esc(S.user.email)}). We copy your name, address, phone, hours, description and photos. You only add seats, fees and your UPI ID.</p></div>
+        <button type="button" class="btn google" id="gbp-import"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Import from Google</button></div></div>`;
+    } else box.innerHTML = "";
+    $("#gbp-import")?.addEventListener("click", (e) => runImport(e.currentTarget));
+    $("#gbp-sync")?.addEventListener("click", (e) => runImport(e.currentTarget));
+    $("#gbp-unlink")?.addEventListener("click", async () => {
+      if (!(await confirmBox("Unlink your Google Business Profile? Its photos and the Google badge are removed from your page when you save.", "Unlink"))) return;
+      gbp = null; photos = []; drawGbp(); drawPhotos(); toast("Unlinked. Save to apply.");
+    });
+  }
+  function drawPhotos() {
+    $("#photos-fs").hidden = !(photos.length || gbpOn);
+    $("#photos").innerHTML = photos.length
+      ? `<ul class="photo-grid">${photos.map((p, i) => `<li><img src="${esc(p.thumb || p.url)}" alt="Library photo ${i + 1}" loading="lazy" referrerpolicy="no-referrer">
+          ${i === 0 ? `<span class="photo-tag">Cover</span>` : `<button type="button" class="linkish small" data-cover="${i}">Make cover</button>`}
+          <button type="button" class="photo-x" data-del="${i}" aria-label="Remove photo ${i + 1}">×</button></li>`).join("")}</ul>
+         <p class="small muted">${photos.length} photo${photos.length === 1 ? "" : "s"} from Google. Students see them on your library page.</p>`
+      : `<p class="muted small">No photos yet.${gbpOn ? " Import from Google to add the photos on your Business Profile." : ""}</p>`;
+    $$("#photos [data-del]").forEach((b) => (b.onclick = () => { photos.splice(+b.dataset.del, 1); drawPhotos(); }));
+    $$("#photos [data-cover]").forEach((b) => (b.onclick = () => { const [p] = photos.splice(+b.dataset.cover, 1); photos.unshift(p); drawPhotos(); }));
+  }
+  function pickLocation(locs) {
+    return new Promise((resolve) => {
+      const close = modal(`<h2 class="h3">Which library?</h2><p class="small muted">Your Google account manages ${locs.length} profiles.</p>
+        <ul class="pick-list">${locs.map((l, i) => { const d = gbpApi.fromLocation(l); return `<li><button type="button" data-pick="${i}"><strong>${esc(l.title)}</strong>
+          <span class="small muted">${esc([d.area, d.city].filter(Boolean).join(", "))}${l.metadata?.hasVoiceOfMerchant === false ? " · not verified on Google" : ""}</span></button></li>`; }).join("")}</ul>`, {
+        onMount(el) { el.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => { closeIt(); resolve(locs[+b.dataset.pick]); })); },
+      });
+      const closeIt = close;
+      const obs = new MutationObserver(() => { if (!document.querySelector(".pick-list")) { obs.disconnect(); resolve(null); } });
+      obs.observe(document.body, { childList: true });
+    });
+  }
+  async function runImport(btn) {
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Connecting to Google…";
+    try {
+      const session = await gbpApi.connect();
+      btn.textContent = "Reading your profile…";
+      let locs = await gbpApi.listLocations(session);
+      if (gbp) locs = locs.filter((l) => l.name === gbp.location).concat(locs.filter((l) => l.name !== gbp.location));
+      const loc = gbp && locs[0]?.name === gbp.location ? locs[0] : locs.length === 1 ? locs[0] : await pickLocation(locs);
+      if (!loc) return;
+      const clash = (await store.list("libraries", "gbpLocation", loc.name).catch(() => [])).find((x) => x.id !== lib?.id);
+      if (clash) {
+        return toast(clash.ownerId === S.user.uid ? `You've already added “${clash.name}”. Pick it from the library switcher.` : "This Google profile is already linked to another SeatSathi account. Contact support if that's a mistake.", "err");
+      }
+      applyImport(await gbpApi.importLocation(session, loc));
+    } catch (e) {
+      console.warn(e);
+      toast(gbpApi.gbpMessage(e), "err");
+    } finally { btn.disabled = false; btn.innerHTML = label; }
+  }
+  function applyImport(d) {
+    const set = (name, v) => { const el = $(`#lf [name=${name}]`); if (el && v) { el.value = v; el.classList.add("filled"); } };
+    set("name", d.name); if (/^\d{10}$/.test(d.phone)) set("phone", d.phone); set("hours", d.hours); set("about", d.about);
+    set("address", d.address); set("area", d.area); set("city", d.city);
+    if (!$("#lf [name=payeeName]").value) set("payeeName", d.name);
+    d.facilities.forEach((f) => { const cb = $$("#lf [name=fac]").find((x) => x.value === f); if (cb) cb.checked = true; });
+    if (d.lat && d.lng) { if (map) map._setPick({ lat: d.lat, lng: d.lng }); else pos = { lat: d.lat, lng: d.lng }; $("#locmsg").textContent = "Pin set from Google."; }
+    else $("#findaddr").click();
+    photos = d.photos; gbp = d.gbp;
+    drawGbp(); drawPhotos();
+    toast(`Filled from Google${d.photos.length ? ` with ${d.photos.length} photos` : ""}. Check the details, add seats and fees, then save.`);
+    $("#lf [name=totalSeats]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  drawGbp(); drawPhotos();
+
   $("#lf").onsubmit = async (e) => {
     e.preventDefault();
     const f = formData(e.target);
@@ -603,6 +692,7 @@ function libraryForm(lib, first, c) {
       lat: pos.lat, lng: pos.lng, totalSeats: total, cols: +f.cols, plans: clean, facilities: [].concat(f.fac || []),
       upi: f.upi, payeeName: f.payeeName || f.name, bank: { holder: f.holder || "", bank: f.bankname || "", acc: f.acc || "", ifsc: (f.ifsc || "").toUpperCase() },
       billing: f.billing, dueDay: +f.dueDay || 1, graceDays: +f.graceDays || 0, autoReleaseDays: +f.autoReleaseDays || 0,
+      photos: photos.slice(0, 12), gbp: gbp || null, gbpLocation: gbp?.location || null,
     };
     e.submitter.disabled = true;
     try {

@@ -41,6 +41,36 @@ async function firebaseImpl() {
     async resetPassword(email) { await A.sendPasswordResetEmail(auth, email); },
     async signOut() { await A.signOut(auth); },
 
+    // Google sign-in with permission to read the owner's Business Profiles.
+    // Only the Google account with the SAME email as the SeatSathi login is accepted.
+    async googleBusinessToken() {
+      const u = auth.currentUser;
+      if (!u) throw new Error("Sign in first.");
+      const email = (u.email || "").toLowerCase();
+      const p = new A.GoogleAuthProvider();
+      p.addScope("https://www.googleapis.com/auth/business.manage");
+      p.setCustomParameters({ login_hint: email, prompt: "select_account consent" });
+      const hasGoogle = u.providerData.some((d) => d.providerId === "google.com");
+      const mismatch = () => Object.assign(new Error("email-mismatch"), { code: "email-mismatch" });
+      let res;
+      try {
+        // Google login: re-confirm the same Google account. Email login: link Google once.
+        res = hasGoogle ? await A.reauthenticateWithPopup(u, p) : await A.linkWithPopup(u, p);
+      } catch (e) {
+        if (/user-mismatch|credential-already-in-use|email-already-in-use/.test(e.code || "")) throw mismatch();
+        throw e;
+      }
+      const g = res.user.providerData.find((d) => d.providerId === "google.com");
+      if ((g?.email || "").toLowerCase() !== email) {
+        if (!hasGoogle) await A.unlink(res.user, "google.com").catch(() => {});
+        throw mismatch();
+      }
+      await res.user.getIdToken(true).catch(() => {}); // refresh so the database sees the now-verified email
+      const token = A.GoogleAuthProvider.credentialFromResult(res)?.accessToken;
+      if (!token) throw new Error("Google didn't return access. Try again.");
+      return { token, email };
+    },
+
     async get(path) {
       const s = await F.getDoc(F.doc(db, path));
       return s.exists() ? { id: s.id, ...s.data() } : null;
@@ -114,6 +144,11 @@ function demoImpl() {
     },
     async resetPassword() { throw new Error("Password reset emails work once Firebase is connected."); },
     async signOut() { localStorage.removeItem(SESS); emit(); },
+    async googleBusinessToken() {
+      const u = currentUser(); if (!u) throw new Error("Sign in first.");
+      await new Promise((r) => setTimeout(r, 600)); // feels like a Google pop-up
+      return { token: "demo", email: u.email, demo: true };
+    },
     resetDemo() { data = seedDemo(); persist(); },
 
     async get(path) {

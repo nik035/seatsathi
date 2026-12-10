@@ -33,7 +33,7 @@ export async function dashboard(_, alive) {
     <div class="page-head"><div><h1>Admin</h1><p class="muted">Everything happening on SeatSathi, as of ${fmtDate(today())}.</p></div>
       <div class="row"><button class="btn small ghost" id="xu">Export users</button><button class="btn small ghost" id="xl">Export libraries</button></div></div>
     <div class="kpis six">
-      <div class="kpi"><span>Libraries listed</span><strong>${libs.length}</strong><em>${owners.length} owner accounts</em></div>
+      <div class="kpi"><span>Libraries listed</span><strong>${libs.length}</strong><em>${owners.length} owners · ${libs.filter((l) => l.gbp).length} linked to Google</em></div>
       <div class="kpi"><span>Students signed up</span><strong>${students.length}</strong><em>${students.filter((u) => u.news?.on).length} subscribed to news</em></div>
       <div class="kpi"><span>Seats on platform</span><strong>${totalSeats}</strong><em>${totalSeats ? Math.round((occupied / totalSeats) * 100) : 0}% occupied</em></div>
       <div class="kpi"><span>Online bookings</span><strong>${online.length}</strong><em>${mems.filter((m) => m.status === "pending").length} awaiting payment</em></div>
@@ -53,11 +53,11 @@ export async function dashboard(_, alive) {
     </tbody></table></div>
 
     <h2>Libraries</h2>
-    <div class="table-scroll"><table class="data"><thead><tr><th>Library</th><th>City</th><th>Owner</th><th class="num">Seats</th><th class="num">Filled</th><th class="num">Members</th><th class="num">Rating</th><th>Listed</th><th>Status</th></tr></thead><tbody>
+    <div class="table-scroll"><table class="data"><thead><tr><th>Library</th><th>City</th><th>Owner</th><th class="num">Seats</th><th class="num">Filled</th><th class="num">Members</th><th class="num">Rating</th><th>Google</th><th>Listed</th><th>Status</th></tr></thead><tbody>
       ${libs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map((l) => { const rs = reviews.filter((r) => r.libraryId === l.id); return `<tr>
         <td><a href="#/lib/${l.id}">${esc(l.name)}</a></td><td>${esc(l.city)}</td><td>${esc(ownerName[l.ownerId] || "—")}</td>
         <td class="num">${l.totalSeats}</td><td class="num">${occ[l.id] || 0}</td><td class="num">${memCount[l.id] || 0}</td>
-        <td class="num">${rs.length ? (rs.reduce((a, r) => a + r.rating, 0) / rs.length).toFixed(1) : "—"}</td><td>${l.createdAt ? fmtDate(iso(l.createdAt)) : "—"}</td>
+        <td class="num">${rs.length ? (rs.reduce((a, r) => a + r.rating, 0) / rs.length).toFixed(1) : "—"}</td><td>${l.gbp ? `<span class="chip chip-paid">Linked</span>` : `<span class="muted small">—</span>`}</td><td>${l.createdAt ? fmtDate(iso(l.createdAt)) : "—"}</td>
         <td><button class="btn small ghost ${l.status === "suspended" ? "" : "danger-text"}" data-sus="${l.id}" data-on="${l.status === "suspended" ? 1 : 0}">${l.status === "suspended" ? "Restore" : "Suspend"}</button></td></tr>`; }).join("")}
     </tbody></table></div>
 

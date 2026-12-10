@@ -66,6 +66,25 @@ About 10 minutes, all free (Spark plan — no card needed).
 - Status: *Paid* → *Due soon* (3 days before) → *Due* (within the grace period) → *Overdue*.
 - If the owner sets "free overdue seats automatically after N days", those seats are released the next time the owner opens the dashboard.
 
+## Google Business Profile import
+
+Owners can fill their whole listing from Google instead of typing it: **Library settings → Import from Google** (also on the *Add your library* form).
+
+**How ownership is checked.** The owner signs in to Google with the **same email as their SeatSathi login** and allows "manage your business listings". Google then returns only the Business Profiles that account owns or manages, so nobody can import someone else's library. A different Google email is refused. A profile already linked to another SeatSathi account can't be linked again, and the database rules only accept a link carrying the owner's own verified login email.
+
+**What comes across:** name, address, area, city, map pin, phone, opening hours, description, photos (cover first), category, Google Maps link and, where Google allows it, the Google rating. Facilities such as AC, Wi-Fi, lockers, RO water, CCTV and 24×7 are ticked from the profile's attributes and description. The owner still adds seats, plans and fees, and their UPI ID, because Google doesn't hold those. Students then see the photos, a **Verified on Google** badge and the Google rating, and the public library page uses the cover photo as its link preview. Google photo links change over time, so owners should tap **Sync from Google** every few weeks; broken photos hide themselves.
+
+**Turning it on.** Google keeps the Business Profile API closed until it approves your project. Until then calls fail with quota 0, so the button is shown only to admins (`GBP_IMPORT = "admins"`). Demo mode always shows it with a pretend profile.
+
+1. **Qualify.** You must manage a Business Profile that has been verified and active for 60+ days and lists a website. It can be a client's profile: ask a partner library (for example one already on SeatSathi) to add your Google account as a **Manager** (Business Profile → ⋮ → Business Profile settings → People and access). They can list their SeatSathi page as the website.
+2. **Find your project number.** In the [Google Cloud console](https://console.cloud.google.com/), open the project `seatsathi-c337a` (the same one as Firebase) and copy the **Project number** from the dashboard.
+3. **Apply.** Use the [GBP API contact form](https://support.google.com/business/contact/api_default) and choose **Application for Basic API Access**. Apply with the email that is owner/manager on that profile and explain the use: "library owners import their own listing into SeatSathi, read-only". Google reviews within about 14 days. To check the status, look at the Business Profile API quotas in the Cloud console: 0 means pending, 300 per minute means approved.
+4. **After approval, enable** in the same project: *My Business Account Management API*, *My Business Business Information API* and *Google My Business API* (needed for photos and rating).
+5. **Allow the permission.** In the Cloud console go to *Google Auth Platform → Data access → Add or remove scopes* and add `https://www.googleapis.com/auth/business.manage`. While the app is in **Testing**, add each owner's email under *Audience → Test users* (up to 100). To open it to everyone, publish the app and complete Google's verification. That needs this site's privacy page (`/privacy/`, set `CONTACT_EMAIL` in `js/config.js`) and a domain you own, so plan a custom domain before going wide.
+6. **Re-publish `firestore.rules`** (it now checks the Google link), then set `GBP_IMPORT = "all"` in `js/config.js`.
+
+**Honest limits.** The check runs in the owner's browser. A technically skilled owner could still write a fake badge onto their own listing; it carries only their own email, so it's traceable. Full server-side verification needs a Firebase Cloud Function (Blaze pay-as-you-go plan). Google ratings may need a separate allowlist from Google even after approval; the import works without them.
+
 ## Search engines (SEO)
 
 The app screens live behind `#/` links, which Google treats as one page. So every deploy (on each push and every 3 hours) also runs `scripts/build_seo.py`, which reads the **public** listing data from Firestore and writes real pages:

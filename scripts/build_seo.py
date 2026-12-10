@@ -52,6 +52,7 @@ PROJECT = cfg_str("projectId")
 SITE_URL = cfg_str("SITE_URL", "https://nik035.github.io/seatsathi").rstrip("/")
 BASE = urllib.parse.urlparse(SITE_URL).path.rstrip("/") + "/"          # "/seatsathi/"
 GSV = cfg_str("GOOGLE_SITE_VERIFICATION")
+CONTACT = cfg_str("CONTACT_EMAIL")
 CITIES = cfg_list("NEWS_CITIES")
 STATES = cfg_list("NEWS_STATES")
 TOPICS = cfg_list("NEWS_TOPICS")
@@ -238,6 +239,10 @@ def build_model(libs, seats, reviews):
             s = f"{s}-{l['id'][:5].lower()}"
         used.add(s)
         facs = [f for f in (l.get("facilities") or []) if isinstance(f, str)]
+        photos = [{"url": ph["url"], "thumb": ph.get("thumb") or ph["url"]} for ph in (l.get("photos") or [])
+                  if isinstance(ph, dict) and str(ph.get("url", "")).startswith("https://")][:8]
+        g = l.get("gbp") if isinstance(l.get("gbp"), dict) else None
+        gbp = {"mapsUri": g.get("mapsUri") or "", "googleRating": g.get("googleRating"), "googleReviews": g.get("googleReviews") or 0} if g else None
         out.append({
             "id": l["id"], "name": l["name"].strip(), "city": city, "area": area,
             "address": l.get("address") or f"{area}, {city}", "lat": l.get("lat"), "lng": l.get("lng"),
@@ -249,7 +254,7 @@ def build_model(libs, seats, reviews):
             "ac": "AC" in facs, "girls": "Separate girls' section" in facs,
             "rating": round(sum(r["rating"] for r in rs) / len(rs), 1) if rs else None, "ratingCount": len(rs),
             "reviews": [{"name": r.get("name", ""), "rating": r["rating"], "text": r.get("text", "")} for r in rs[:6]],
-            "path": f"library/{s}/",
+            "path": f"library/{s}/", "photos": photos, "gbp": gbp,
         })
     return out
 
@@ -288,7 +293,7 @@ def clip(d, limit=158):
     return cut + "…"
 
 
-def seo_head(title, desc, path, robots="index,follow", jsonld=(), og_type="website"):
+def seo_head(title, desc, path, robots="index,follow", jsonld=(), og_type="website", og_image=None):
     title, desc = fit_title(title), clip(desc)
     canon = url(path)
     ld = "".join(f'\n<script type="application/ld+json">{json.dumps(j, ensure_ascii=False, separators=(",", ":"))}</script>' for j in jsonld)
@@ -301,7 +306,7 @@ def seo_head(title, desc, path, robots="index,follow", jsonld=(), og_type="websi
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}">
-<meta property="og:image" content="{SITE_URL}/og.png">
+<meta property="og:image" content="{e(og_image or SITE_URL + '/og.png')}">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">{ld}"""
 
@@ -325,18 +330,18 @@ def site_footer(cities_with_pages):
     news_links = "".join(f'<li><a href="{href("current-affairs/" + slug(c) + "/")}">{e(c)} news today</a></li>' for c in pop[:6])
     return f"""<footer class="site-foot"><div class="wrap foot-cols">
 <div><p class="foot-brand">SeatSathi</p><p class="small">Find a self-study library seat near you, book it online and pay the library directly.</p>
-<ul class="foot-links"><li><a href="{href('library-near-me/')}">Library near me</a></li><li><a href="{href('for-library-owners/')}">List your library</a></li><li><a href="{app('find')}">Live seat maps</a></li></ul></div>
+<ul class="foot-links"><li><a href="{href('library-near-me/')}">Library near me</a></li><li><a href="{href('for-library-owners/')}">List your library</a></li><li><a href="{app('find')}">Live seat maps</a></li><li><a href="{href('privacy/')}">Privacy policy</a></li></ul></div>
 <div><p class="foot-head">Libraries by city</p><ul class="foot-links">{city_links}<li><a href="{href('libraries/')}">All cities</a></li></ul></div>
 <div><p class="foot-head">Current affairs</p><ul class="foot-links">{news_links}<li><a href="{href('current-affairs/')}">All news</a></li></ul></div>
 </div></footer>"""
 
 
-def page(title, desc, path, body, *, robots="index,follow", jsonld=(), cities=(), og_type="website", data_attr=""):
+def page(title, desc, path, body, *, robots="index,follow", jsonld=(), cities=(), og_type="website", data_attr="", og_image=None):
     return f"""<!doctype html>
 <html lang="en-IN">
 <head>
 {HEAD_COMMON}
-{seo_head(title, desc, path, robots, jsonld, og_type)}
+{seo_head(title, desc, path, robots, jsonld, og_type, og_image)}
 </head>
 <body{data_attr}>
 {site_header()}
@@ -373,8 +378,12 @@ def lib_card(l, show_city=False, dist=None):
     rating = (f'<span class="stars" aria-label="{l["rating"]} out of 5">{"★" * round(l["rating"])}{"☆" * (5 - round(l["rating"]))}</span> '
               f'<span class="small">{l["rating"]} ({l["ratingCount"]})</span>') if l["rating"] else '<span class="muted small">New listing</span>'
     loc = f'{e(l["area"])}{", " if l["area"] else ""}{e(l["city"])}'
-    return f"""<li class="lib-row" data-lat="{l['lat'] or ''}" data-lng="{l['lng'] or ''}">
-<a href="{href(l['path'])}" class="lib-main"><h3>{e(l['name'])}</h3>
+    cover = l["photos"][0] if l.get("photos") else None
+    thumb = (f'<a href="{href(l["path"])}" class="lib-thumb" tabindex="-1" aria-hidden="true"><img src="{e(cover["thumb"])}" alt="" loading="lazy" '
+             f'referrerpolicy="no-referrer" onerror="this.closest(\'li\').classList.remove(\'has-photo\');this.parentElement.remove()"></a>') if cover else ""
+    badge = ' <span class="chip chip-paid">Verified on Google</span>' if l.get("gbp") else ""
+    return f"""<li class="lib-row{' has-photo' if cover else ''}" data-lat="{l['lat'] or ''}" data-lng="{l['lng'] or ''}">{thumb}
+<a href="{href(l['path'])}" class="lib-main"><h3>{e(l['name'])}{badge}</h3>
 <p class="muted">{loc}<span class="dist">{(' · ' + fmt_km(dist) + ' away') if dist is not None else ''}</span></p>
 <p class="small">{e(l['hours'])}</p><p class="facs">{facs}</p></a>
 <div class="lib-side"><p class="price">{inr(l['minPrice']) if l['minPrice'] else '—'}<small>/month from</small></p>
@@ -577,8 +586,10 @@ def build_library(l, all_libs, cities_with_pages, area_paths):
     cr, cr_ld = crumbs(crumb_items)
     state = CITY_STATE.get(city)
     ld = {"@context": "https://schema.org", "@type": "Library", "@id": url(l["path"]) + "#library", "name": l["name"], "url": url(l["path"]),
-          "image": SITE_URL + "/og.png", "description": l["about"] or desc,
+          "image": [p["url"] for p in l["photos"]] or SITE_URL + "/og.png", "description": l["about"] or desc,
           "address": {"@type": "PostalAddress", "streetAddress": l["address"], "addressLocality": city, **({"addressRegion": state} if state else {}), "addressCountry": "IN"}}
+    if l.get("gbp") and l["gbp"].get("mapsUri"):
+        ld["sameAs"] = [l["gbp"]["mapsUri"]]
     if l["phone"]:
         ld["telephone"] = "+91" + re.sub(r"\D", "", l["phone"])[-10:]
     if l["lat"] and l["lng"]:
@@ -607,12 +618,19 @@ def build_library(l, all_libs, cities_with_pages, area_paths):
         near_html = (f'<section class="wrap seo-sec"><h2>Other libraries near {e(l["name"])}</h2>'
                      f'<ul class="lib-list">{"".join(lib_card(o, show_city=True, dist=d) for d, o in near)}</ul></section>')
     loc_line = f"{e(area)}{', ' if area else ''}{e(city)}"
+    gallery = ""
+    if l.get("photos"):
+        gallery = ('<ul class="photo-strip" aria-label="Photos of ' + e(l["name"]) + '">' + "".join(
+            f'<li><a href="{e(p["url"])}" target="_blank" rel="noopener"><img src="{e(p["thumb"])}" alt="{e(l["name"])}, {e(city)} – photo {i + 1}" '
+            f'loading="{"eager" if i < 3 else "lazy"}" referrerpolicy="no-referrer" onerror="this.closest(\'li\').remove()"></a></li>' for i, p in enumerate(l["photos"])) + "</ul>")
     phone = re.sub(r"\D", "", l["phone"])[-10:]
     body = f"""<section class="wrap">{cr}
-<div class="page-head"><div><h1>{e(l['name'])}</h1><p class="muted">Self-study library in {loc_line}</p><p class="small">{e(l['address'])}</p></div>
+<div class="page-head"><div><h1>{e(l['name'])}</h1><p class="muted">Self-study library in {loc_line}{' · <span class="chip chip-paid">Verified on Google</span>' if l.get('gbp') else ''}</p><p class="small">{e(l['address'])}</p>
+{f'<p class="small">Google rating ★ {e(l["gbp"]["googleRating"])} ({e(l["gbp"]["googleReviews"])} reviews)</p>' if l.get('gbp') and l['gbp'].get('googleRating') else ''}</div>
 <div class="row"><a class="btn" href="{app('lib/' + l['id'])}">See live seat map &amp; book</a>
 {f'<a class="btn ghost" href="tel:+91{phone}">Call</a>' if phone else ''}
 <a class="btn ghost" href="{e(maps)}" target="_blank" rel="noopener">Directions</a></div></div>
+{gallery}
 <div class="kpis"><div class="kpi"><span>Monthly fee</span><strong>{inr(l['minPrice']) if l['minPrice'] else '—'}</strong><em>{'up to ' + inr(l['maxPrice']) if l['maxPrice'] and l['maxPrice'] != l['minPrice'] else 'per month'}</em></div>
 <div class="kpi"><span>Seats free</span><strong>{l['free']}<small>/{l['totalSeats']}</small></strong><em>as of {NOW.strftime('%d %b, %I:%M %p')}</em></div>
 <div class="kpi"><span>Timings</span><strong class="kpi-text">{e(l['hours'] or '—')}</strong><em>{'open all night' if l['open24'] else 'daily'}</em></div>
@@ -635,7 +653,8 @@ def build_library(l, all_libs, cities_with_pages, area_paths):
 {f'<li><a href="{href(area_paths[(city, area)])}">Libraries in {e(area)}</a></li>' if area and area_paths.get((city, area)) else ''}
 <li><a href="{href('library-near-me/')}">Library near me</a></li>
 {f'<li><a href="{href("current-affairs/" + slug(city) + "/")}">{e(city)} news today</a></li>' if city in CITIES else ''}</ul></section>"""
-    return l["path"], page(title, desc, l["path"], body, jsonld=[cr_ld, ld], cities=cities_with_pages, og_type="place", data_attr=f' data-city="{e(city)}"')
+    return l["path"], page(title, desc, l["path"], body, jsonld=[cr_ld, ld], cities=cities_with_pages, og_type="place", data_attr=f' data-city="{e(city)}"',
+                           og_image=l["photos"][0]["url"] if l.get("photos") else None)
 
 
 def build_near_me(all_libs, city_counts, cities_with_pages):
@@ -714,6 +733,7 @@ def build_owners(cities_with_pages, total_libs):
         ("Reports", "Monthly collection, occupancy, joins and leavers, overdue list — and export to Excel."),
         ("A page on Google", "Your library gets its own page with fees, facilities and seats free, linked from your city and area pages."),
         ("Bring your current students", "Paste your existing list from Excel; walk-in students don't need an account."),
+        ("Fill it from Google", "Already on Google Maps? Sign in with the Google account that manages your Business Profile and your name, address, hours and photos fill in automatically."),
     ]
     qas = [
         ("How much does SeatSathi cost for library owners?", "Listing your library and managing seats, fees and reminders is free."),
@@ -812,6 +832,33 @@ def build_news(cities_with_pages):
     return out
 
 
+def build_privacy(cities_with_pages):
+    path = "privacy/"
+    cr, cr_ld = crumbs([("Home", ""), ("Privacy", None)])
+    body = f"""<section class="wrap prose">{cr}
+<h1>Privacy policy</h1>
+<p class="muted">Last updated {NOW.strftime('%d %B %Y')}</p>
+<h2>What we collect</h2>
+<ul>
+<li><strong>Students:</strong> name, email, mobile number, city and area, the exam you are preparing for (optional), your location if you choose to share it, your bookings and the payment references you enter.</li>
+<li><strong>Library owners:</strong> name, email, mobile number, your library's public details (name, address, map pin, timings, fees, facilities, photos), your UPI ID and optional bank details shown to your members for payment, and your members' records that you add.</li>
+<li><strong>Visits:</strong> one anonymous count per browser per day, to see how many people use the site.</li>
+</ul>
+<h2>How it is used</h2>
+<p>To show libraries and free seats, hold and confirm bookings, remind members about fees, and produce reports for owners. Students' details are visible only to the library they book. We do not sell personal data or show ads.</p>
+<h2>Google sign-in and Google Business Profile</h2>
+<p>If you sign in with Google we receive your name, email and profile picture. If you are a library owner and choose <em>Import from Google</em>, you allow SeatSathi to <strong>read</strong> the Business Profiles your Google account manages. We read only the profile you pick — its name, address, phone, hours, description, photos, category, rating and map link — to fill in your library listing. We never change your Google profile, never post or reply on your behalf, and do not keep Google access tokens: access is used once in your browser and then discarded. SeatSathi's use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. You can remove the link any time from <em>Library settings → Unlink</em>, and revoke access at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p>
+<h2>Where data is stored</h2>
+<p>In Google Firebase (Cloud Firestore and Firebase Authentication). Public library pages are published on GitHub Pages.</p>
+<h2>Payments</h2>
+<p>Students pay library owners directly by UPI or bank transfer. SeatSathi never receives or holds the money and does not store card or UPI PINs.</p>
+<h2>Your choices</h2>
+<p>You can edit your profile at any time. To delete your account and data, email {f'<a href="mailto:{e(CONTACT)}">{e(CONTACT)}</a>' if CONTACT else 'the site administrator'} from the email you signed in with; we delete it within 30 days, except records a library owner must keep of payments they received.</p>
+</section>"""
+    return path, page("Privacy policy | SeatSathi", "How SeatSathi collects, uses and protects student and library owner data, including Google sign-in and Google Business Profile import.",
+                      path, body, jsonld=[cr_ld], cities=cities_with_pages)
+
+
 def build_home_static(cities_with_pages, city_counts, total_libs):
     """Static content placed inside the app's <main> for crawlers; the app replaces it on load."""
     grid = "".join(f'<li><a href="{href("libraries/" + slug(c) + "/")}">Library in {e(c)}</a><span>{city_counts.get(c) or ""}</span></li>'
@@ -904,7 +951,8 @@ def main():
 
     for builder, prio in [(lambda: build_near_me(libs, city_counts, cities_with_pages), "1.0"),
                           (lambda: build_libraries_index(city_counts, cities_with_pages), "0.9"),
-                          (lambda: build_owners(cities_with_pages, len(libs)), "0.8")]:
+                          (lambda: build_owners(cities_with_pages, len(libs)), "0.8"),
+                          (lambda: build_privacy(cities_with_pages), "0.3")]:
         path, html_ = builder()
         write(path, html_)
         sitemap.append((path, prio, "daily" if prio != "0.8" else "weekly"))
@@ -940,7 +988,7 @@ def main():
     # data for the near-me page, share links and fallback
     (SITE / "seo").mkdir(exist_ok=True)
     pub = [{k: l[k] for k in ("id", "name", "city", "area", "address", "lat", "lng", "hours", "facilities", "totalSeats", "taken", "free",
-                              "minPrice", "maxPrice", "open24", "ac", "girls", "rating", "ratingCount", "path", "plans", "phone", "about", "reviews")} for l in libs]
+                              "minPrice", "maxPrice", "open24", "ac", "girls", "rating", "ratingCount", "path", "plans", "phone", "about", "reviews", "photos", "gbp")} for l in libs]
     (SITE / "seo" / "data.json").write_text(json.dumps({"updated": NOW.isoformat(), "base": BASE, "libraries": pub,
                                                          "cities": {c: list(CENTROIDS.get(c, (None, None))) for c in cities_with_pages}},
                                                         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

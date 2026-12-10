@@ -85,7 +85,10 @@
     var card = function (l, d) {
       var pct = l.totalSeats ? Math.round(l.taken / l.totalSeats * 100) : 0;
       var facs = (l.facilities || []).slice(0, 5).map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("");
-      return '<li class="lib-row"><a href="' + BASE + l.path + '" class="lib-main"><h3>' + esc(l.name) + "</h3>" +
+      var cover = l.photos && l.photos[0];
+      return '<li class="lib-row' + (cover ? " has-photo" : "") + '">' +
+        (cover ? '<a href="' + BASE + l.path + '" class="lib-thumb" tabindex="-1" aria-hidden="true"><img src="' + esc(cover.thumb || cover.url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></a>' : "") +
+        '<a href="' + BASE + l.path + '" class="lib-main"><h3>' + esc(l.name) + (l.gbp ? ' <span class="chip chip-paid">Verified on Google</span>' : "") + "</h3>" +
         '<p class="muted">' + esc(l.area) + (l.area ? ", " : "") + esc(l.city) + (d != null ? " · <strong>" + fmtKm(d) + " away</strong>" : "") + "</p>" +
         '<p class="small">' + esc(l.hours) + '</p><p class="facs">' + facs + "</p></a>" +
         '<div class="lib-side"><p class="price">' + (l.minPrice ? inr(l.minPrice) : "—") + "<small>/month from</small></p>" +

@@ -170,9 +170,18 @@ export async function find(_, alive) {
   loadDueBanner().catch(() => {});
 }
 
+export function photoStrip(lib) {
+  const ph = (lib.photos || []).slice(0, 12);
+  if (!ph.length) return "";
+  return `<ul class="photo-strip" aria-label="Photos of ${esc(lib.name)}">${ph.map((p, i) =>
+    `<li><a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.thumb || p.url)}" alt="${esc(lib.name)} photo ${i + 1}" loading="${i < 3 ? "eager" : "lazy"}" referrerpolicy="no-referrer" onerror="this.closest('li').remove()"></a></li>`).join("")}</ul>`;
+}
+
 function libRow(l) {
   const pct = l.totalSeats ? Math.round((l.taken / l.totalSeats) * 100) : 0;
-  return `<li class="lib-row">
+  const cover = l.photos?.[0];
+  return `<li class="lib-row ${cover ? "has-photo" : ""}">
+    ${cover ? `<a href="#/lib/${l.id}" class="lib-thumb" tabindex="-1" aria-hidden="true"><img src="${esc(cover.thumb || cover.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('li').classList.remove('has-photo');this.parentElement.remove()"></a>` : ""}
     <a href="#/lib/${l.id}" class="lib-main">
       <h3>${esc(l.name)}</h3>
       <p class="muted">${esc(l.area)}${l.area ? ", " : ""}${esc(l.city)}${l.dist != null ? ` · ${fmtKm(l.dist)} away` : ""}</p>
@@ -217,13 +226,17 @@ export async function libraryPage({ id }, alive) {
       <div>
         <h1>${esc(lib.name)}</h1>
         <p class="muted">${esc(lib.address || `${lib.area}, ${lib.city}`)}</p>
-        <p>${stars(avg)} <span class="small muted">${reviews.length ? `(${reviews.length} review${reviews.length > 1 ? "s" : ""})` : ""}</span></p>
+        <p>${stars(avg)} <span class="small muted">${reviews.length ? `(${reviews.length} review${reviews.length > 1 ? "s" : ""})` : ""}</span>
+          ${lib.gbp ? ` <span class="chip chip-paid" title="The owner linked this library's Google Business Profile">Verified on Google</span>` : ""}
+          ${lib.gbp?.googleRating ? ` <span class="small">Google ★ ${esc(lib.gbp.googleRating)} (${esc(lib.gbp.googleReviews)})</span>` : ""}</p>
       </div>
       <div class="row">
+        ${lib.gbp?.mapsUri ? `<a class="btn ghost small" target="_blank" rel="noopener" href="${esc(lib.gbp.mapsUri)}">Google Maps</a>` : ""}
         ${lib.phone ? `<a class="btn ghost small" href="tel:+91${esc(lib.phone)}">Call</a>` : ""}
         ${lib.lat ? `<a class="btn ghost small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lib.lat},${lib.lng}">Directions</a>` : ""}
       </div>
     </div>
+    ${photoStrip(lib)}
     ${mine.length ? `<div class="notice ok">You have seat <strong>${esc(mine[0].seat)}</strong> here${mine[0].status === "pending" ? " (waiting for payment confirmation)" : ""}. <a href="#/me">Open my seat</a></div>` : ""}
     ${(lib.notices || []).slice(-2).reverse().map((n) => `<div class="notice">${esc(n.text)} <span class="small muted">— ${ago(n.at)}</span></div>`).join("")}
 
